@@ -19,7 +19,7 @@ export function stage(name){
   g.banner={sp:SPECIES[19],kg:2.41,value:486,isNew:true};g.bannerT=0;return g}
  if(name==="shop"){g.shopOpen=true;g.phase="waiting";g.bobber={x:900,y:438};
   g.message="Sold the morning creel — now spend it on a Frostglass Rod.";return g}
- if(name==="summary"){[1,2,3,8,12,13,15,18,21,24,27,29,32,34].forEach(id=>g.collection[id]=1);stock(g,7);g.screen="summary";g.over=true;g.day=7;g.totalEarned=2940;g.coins=1615;return g}
+ if(name==="summary"){[1,2,3,5,8,9,10,12,13,15,16,18,19,21,24,25,27,29,30,32,33,34].forEach(id=>g.collection[id]=1);stock(g,7);g.screen="summary";g.over=true;g.day=7;g.totalEarned=2940;g.coins=1615;return g}
  return g;
 }
 function baitFix(g){g.baitCount=17}

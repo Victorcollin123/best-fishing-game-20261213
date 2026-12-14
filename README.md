@@ -37,3 +37,6 @@ Open `game/index.html` in a desktop browser (or run `node serve.ts` and visit ht
 ## License
 
 MIT — see [LICENSE](LICENSE).
+
+
+V2 polish: bite-forecast weather chips, next-water unlock progress, sonar shoal readout, rarity tally, creel contents in the shop, lighthouse/buoys/lily pads in the scene, and a rarity-haul ledger.

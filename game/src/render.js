@@ -38,6 +38,26 @@ function scene(c,g,x,y,w,h,full=false){
  // underwater fish (mapped into scene)
  for(const f of g.fish){const fx=x+((f.x-340)/920)*w,fy=y+h*.62+((f.y-450)/320)*h*.32+Math.sin(f.ph)*5;
   if(fx>x+20&&fx<x+w-20)drawFish(c,fx,fy,f.size*.85,f.sp.colour,f.vx>0?1:-1,.82)}
+ // buoys, lily pads, bubbles, depth markers (v2 density)
+ for(let i=0;i<4;i++){const ux=x+w*(.38+i*.17),uy=y+h*.585+Math.sin(t*2+i*1.7)*3;
+  c.fillStyle=i%2?"#ffd23d":"#e03d3d";c.beginPath();c.arc(ux,uy,7,0,7);c.fill();
+  c.fillStyle="#fff";c.fillRect(ux-7,uy-2,14,4);txt(c,`${10+i*10}m`,ux,uy+20,10,"rgba(255,255,255,.85)",true,"center")}
+ c.fillStyle="rgba(46,140,80,.85)";
+ for(let i=0;i<9;i++){const lx=x+30+((i*131)%Math.max(60,w-60)),ly=y+h*(.63+(i%3)*.1);
+  c.beginPath();c.ellipse(lx,ly,20,7,.3,0,7);c.fill();
+  if(i%3===0){c.fillStyle="#ff9ad5";c.beginPath();c.arc(lx+8,ly-5,5,0,7);c.fill();c.fillStyle="rgba(46,140,80,.85)"}}
+ c.strokeStyle="rgba(255,255,255,.55)";c.lineWidth=1.2;
+ for(let i=0;i<26;i++){const bx2=x+((i*97+t*14)%w),by2=y+h*.96-((i*53+t*30)%(h*.34));
+  c.beginPath();c.arc(bx2,by2,2+(i%3),0,7);c.stroke()}
+ // landmark: lighthouse on the bay, pines elsewhere
+ const lx2=x+w*.93,ly2=y+h*.55;
+ if(g.water===1){c.fillStyle="#e8e2d4";c.fillRect(lx2-13,ly2-118,26,118);
+  c.fillStyle="#c94d3d";c.fillRect(lx2-13,ly2-96,26,20);c.fillRect(lx2-13,ly2-56,26,20);
+  c.fillStyle="#2d3a4a";c.fillRect(lx2-16,ly2-134,32,16);c.fillStyle="#ffe98a";c.fillRect(lx2-8,ly2-130,16,9);
+  c.fillStyle="rgba(255,233,138,.28)";c.beginPath();c.moveTo(lx2-8,ly2-126);c.lineTo(lx2-190,ly2-70);c.lineTo(lx2-190,ly2-30);c.closePath();c.fill()}
+ else{for(let i=0;i<5;i++){const px2=x+w*(.86+i*.03),ph=54+((i*23)%38);
+   c.fillStyle="#1d5a44";c.beginPath();c.moveTo(px2,ly2-ph);c.lineTo(px2-16,ly2);c.lineTo(px2+16,ly2);c.closePath();c.fill();
+   c.fillStyle="#5a3a1d";c.fillRect(px2-3,ly2-8,6,10)}}
  // reeds
  c.strokeStyle="#2d7a4d";c.lineWidth=3;
  for(let i=0;i<26;i++){const rx=x+8+i*(w/25)+Math.sin(i*7)*5,rh=44+((i*29)%46);
@@ -82,7 +102,7 @@ function hud(c,g){
 function leftPanel(c,g){
  panel(c,12,68,252,640,"Waters · tackle · quests");
  let y=98;txt(c,"SIX WATERS  (1–6 to travel)",24,y,12,"#8ad6c4",true);y+=8;
- WATERS.forEach((w,i)=>{y+=24;const open=g.totalEarned>=w.unlock||g.coins>=w.unlock;
+ WATERS.forEach((w,i)=>{y+=22;const open=g.totalEarned>=w.unlock||g.coins>=w.unlock;
   if(i===g.water){c.fillStyle="rgba(255,210,61,.22)";rr(c,20,y-16,236,22,6);c.fill()}
   txt(c,`${i+1}. ${w.name}`,26,y,14,i===g.water?"#ffd23d":open?"#eaf6f2":"#7a97a3",i===g.water);
   txt(c,open?"open":`${w.unlock}🪙`,252,y,12,"#8ad6c4",false,"right")});
@@ -91,18 +111,28 @@ function leftPanel(c,g){
  txt(c,`Bait: ${BAITS[g.bait].name} × ${g.baitCount}`,24,y,14);y+=22;
  txt(c,`Luck bonus: +${Math.round((RODS[g.rod].luck+BAITS[g.bait].luck+WEATHERS[g.weather].luck)*100)}% rare`,24,y,13,"#8ad6c4");
  y+=36;txt(c,"TODAY'S QUESTS",24,y,12,"#8ad6c4",true);
- for(const q of g.quests){y+=30;const p=Math.min(questProgress(g,q),q.goal);
+ for(const q of g.quests){y+=27;const p=Math.min(questProgress(g,q),q.goal);
   txt(c,q.done?"✓":"○",24,y,15,q.done?"#6fe08a":"#ffd23d",true);
   txt(c,q.text,44,y,13,q.done?"#6fe08a":"#eaf6f2");
   txt(c,`${p}/${q.goal} +${q.reward}🪙`,252,y,11,"#8ad6c4",false,"right");
   c.fillStyle="rgba(255,255,255,.15)";rr(c,44,y+5,150,5,3);c.fill();
-  c.fillStyle="#6fe08a";rr(c,44,y+5,150*p/q.goal,5,3);c.fill();y+=14}
+  c.fillStyle="#6fe08a";rr(c,44,y+5,150*p/q.goal,5,3);c.fill();y+=11}
+ y+=16;txt(c,"BITE FORECAST",24,y,12,"#8ad6c4",true);
+ WEATHERS.forEach((w,i)=>{const cx=36+i*40,cy=y+22;
+  c.fillStyle=i===g.weather?"rgba(255,210,61,.3)":"rgba(255,255,255,.07)";rr(c,cx-17,cy-15,34,30,7);c.fill();
+  txt(c,w.icon,cx,cy+2,15,i===g.weather?"#ffd23d":"#b8d4da",true,"center");
+  txt(c,`×${w.bite.toFixed(2).replace("0.",".")}`,cx,cy+13,8,"#8ad6c4",false,"center")});
+ const nx=WATERS.find(w=>g.totalEarned<w.unlock&&g.coins<w.unlock);
+ y+=58;txt(c,nx?`NEXT: ${nx.name.replace("The ","")}`:"ALL SIX WATERS OPEN ★",24,y,11,"#ffd23d",true);
+ if(nx){c.fillStyle="rgba(255,255,255,.15)";rr(c,24,y+7,228,7,4);c.fill();
+  c.fillStyle="#ffd23d";rr(c,24,y+7,228*Math.min(1,Math.max(g.totalEarned,g.coins)/nx.unlock),7,4);c.fill();
+  txt(c,`${Math.max(g.totalEarned,g.coins)} / ${nx.unlock}🪙 earned`,252,y,11,"#8ad6c4",false,"right")}
 }
 function rightPanel(c,g){
  panel(c,1016,68,252,640,"Catch log · collection · board");
  let y=98;txt(c,`CREEL VALUE ${g.creel.reduce((a,r)=>a+r.value,0)}🪙  (S = sell)`,1028,y,12,"#8ad6c4",true);y+=10;
  if(!g.log.length){y+=24;txt(c,"No fish yet — cast a line!",1028,y,13,"#7a97a3")}
- for(const r of g.log.slice(0,6)){y+=34;drawFish(c,1052,y-5,.62,r.sp.colour,1,1);
+ for(const r of g.log.slice(0,6)){y+=32;drawFish(c,1052,y-5,.62,r.sp.colour,1,1);
   txt(c,r.sp.name,1084,y-2,13,RARITY_COL[r.sp.rarity],true);
   txt(c,`${r.kg.toFixed(2)} kg · ${r.value}🪙${r.isNew?" · NEW!":""}`,1084,y+14,11,"#b8d4da")}
  y+=36;const found=Object.keys(g.collection).length;
@@ -111,15 +141,28 @@ function rightPanel(c,g){
   c.fillStyle=g.collection[s.id]?"rgba(255,210,61,.25)":"rgba(255,255,255,.07)";rr(c,cx-11,cy-11,22,22,5);c.fill();
   if(g.collection[s.id])drawFish(c,cx,cy,.34,s.colour,1,1);else txt(c,"?",cx,cy+5,13,"#5a7a86",true,"center")});
  y+=132;txt(c,"SEASON BOARD",1028,y,12,"#8ad6c4",true);
- board(g).forEach((r,i)=>{y+=24;txt(c,`${i+1}. ${r.name}`,1028,y,13,r.you?"#ffd23d":"#eaf6f2",r.you);
+ board(g).forEach((r,i)=>{y+=22;txt(c,`${i+1}. ${r.name}`,1028,y,13,r.you?"#ffd23d":"#eaf6f2",r.you);
   txt(c,String(r.score),1256,y,13,"#8ad6c4",true,"right")});
  y+=36;txt(c,g.best?`Best: ${g.best.sp.name} ${g.best.kg.toFixed(2)} kg`:"Best fish: —",1028,y,13,"#ffd23d",true);
- y+=22;txt(c,`Casts ${g.castCount} · lost ${g.lost}`,1028,y,13,"#b8d4da");
+ y+=20;txt(c,`Casts ${g.castCount} · lost ${g.lost} · rare today ${g.rareToday}`,1028,y,13,"#b8d4da");
+ y+=16;RARITY.forEach((rn,i)=>{const n=Object.keys(g.collection).filter(id=>SPECIES[id].rarity===i).length;
+  const tot=SPECIES.filter(sp=>sp.rarity===i).length,cx=1028+i*48;
+  c.fillStyle="rgba(255,255,255,.08)";rr(c,cx,y-11,44,24,6);c.fill();
+  txt(c,`${n}/${tot}`,cx+22,y+1,11,RARITY_COL[i],true,"center");
+  txt(c,rn.slice(0,4),cx+22,y+11,8,"#8ad6c4",false,"center")});
 }
 function centre(c,g){
  c.save();rr(c,276,68,728,640,14);c.clip();scene(c,g,276,68,728,640);c.restore();
  c.strokeStyle="rgba(255,210,61,.55)";c.lineWidth=1.5;rr(c,276,68,728,640,14);c.stroke();
  txt(c,`${WATERS[g.water].name} — ${WATERS[g.water].desc}`,640,96,17,"#ffffff",true,"center");
+ // bite meter + sonar chips (v2)
+ panel(c,288,108,196,54,"");txt(c,`BITE ×${WEATHERS[g.weather].bite.toFixed(2)} ${WEATHERS[g.weather].icon}`,300,130,14,"#ffd23d",true);
+ c.fillStyle="rgba(255,255,255,.18)";rr(c,300,138,172,9,5);c.fill();
+ c.fillStyle="#6fe08a";rr(c,300,138,172*Math.min(1,WEATHERS[g.weather].bite/1.5),9,5);c.fill();
+ txt(c,`luck +${Math.round((RODS[g.rod].luck+BAITS[g.bait].luck+WEATHERS[g.weather].luck)*100)}% rare`,300,158,11,"#b8d4da");
+ panel(c,796,108,196,54,"");txt(c,"SONAR · FISH BELOW",808,130,13,"#8ad6c4",true);
+ g.fish.slice(0,7).forEach((f,i)=>drawFish(c,824+i*24,146,.42,f.sp.colour,f.vx>0?1:-1,.95));
+ txt(c,`${g.fish.length} shoaling · creel ${g.creel.length}/12`,808,158,11,"#b8d4da");
  // meter
  const mx=396,mw=488,my=648;
  if(g.phase==="charging"){panel(c,mx-12,my-34,mw+24,58,"Cast power");
@@ -155,7 +198,14 @@ function shop(c,g){
  BAITS.forEach((b,i)=>{y+=34;if(i===g.bait){c.fillStyle="rgba(255,210,61,.2)";rr(c,312,y-20,656,28,7);c.fill()}
   txt(c,`${"QWETY"[i]}  ${b.name}  —  luck +${Math.round(b.luck*100)}%`,324,y,16,i===g.bait?"#ffd23d":"#eaf6f2",i===g.bait);
   txt(c,`${b.cost*5}🪙 / 5`,956,y,15,"#8ad6c4",true,"right")});
- y+=52;txt(c,`Creel holds ${g.creel.length} fish worth ${g.creel.reduce((a,r)=>a+r.value,0)} coins — press S to sell, B/Esc to close. Coins: ${g.coins}🪙`,640,y,16,"#fff",true,"center");
+ y+=44;txt(c,`Creel holds ${g.creel.length} fish worth ${g.creel.reduce((a,r)=>a+r.value,0)} coins — press S to sell, B/Esc to close. Coins: ${g.coins}🪙`,640,y,16,"#fff",true,"center");
+ y+=18;g.creel.slice(0,12).forEach((r,i)=>{const cx=372+i*48;
+  c.fillStyle="rgba(255,210,61,.14)";rr(c,cx-21,y-14,42,34,7);c.fill();
+  drawFish(c,cx,y,.55,r.sp.colour,1,1);txt(c,`${r.value}🪙`,cx,y+16,9,"#ffd23d",true,"center")});
+ const nr=RODS[g.rod+1];y+=44;
+ if(nr){txt(c,g.coins>=nr.cost?`★ You can afford the ${nr.name} (${nr.cost}🪙) — press R`:`Next rod ${nr.name}: ${g.coins} / ${nr.cost}🪙`,640,y,14,"#8ad6c4",true,"center");
+  c.fillStyle="rgba(255,255,255,.15)";rr(c,440,y+8,400,8,4);c.fill();
+  c.fillStyle="#ffd23d";rr(c,440,y+8,400*Math.min(1,g.coins/nr.cost),8,4);c.fill()}
 }
 function title(c,g){
  scene(c,g,0,0,W,H,true);
@@ -168,12 +218,12 @@ function title(c,g){
   txt(c,`${i+1}`,x+20,y+38,26,"#ffd23d",true);txt(c,m.name,x+52,y+36,19,"#fff",true);
   m.desc.split(" · ").forEach((s,j)=>txt(c,"· "+s,x+20,y+64+j*20,13,"#b8d4da"))});
  // contents panels
- const panels=[["THE COLLECTION","36 fish, common to legendary","Glass Minnow → Cinder Leviathan","Every catch counted & logged"],
-  ["THE WATERS","Willowmere Pond to the Starless Deep","Rain, mist, golden hour, starlight","Deeper water, stranger fish"],
-  ["THE SHOP","Rods, bait and a creel to sell","Quests pay coins every day","What the day was worth, in gold"],
-  ["THE BOARD","Five rivals fish the same season","Beat Mara the Patient","Biggest fish takes Trophy Hour"]];
+ const panels=[["THE COLLECTION","36 fish, common to legendary","Glass Minnow → Cinder Leviathan","Every catch counted & logged","Journal (J) maps every water"],
+  ["THE WATERS","Willowmere Pond to the Starless Deep","Rain, mist, golden hour, starlight","Deeper water, stranger fish","Sonar shows the shoal below"],
+  ["THE SHOP","Rods, bait and a creel to sell","Quests pay coins every day","What the day was worth, in gold","Golden Midge tempts legends"],
+  ["THE BOARD","Five rivals fish the same season","Beat Mara the Patient","Biggest fish takes Trophy Hour","Season ledger keeps the score"]];
  panels.forEach((p,i)=>{const x=80+i*292,y=560;panel(c,x,y,272,150,p[0]);
-  p.slice(1).forEach((s,j)=>txt(c,s,x+16,y+52+j*28,14,"#eaf6f2"));
+  p.slice(1).forEach((s,j)=>txt(c,s,x+16,y+48+j*25,13.5,"#eaf6f2"));
   if(i===0)drawFish(c,x+210,y+118,.9,"#ffd23d",1,1)});
  txt(c,"Press 1–4 or click a season, then SPACE to start fishing",640,366,22,"#ffd23d",true,"center");
  [6,11,19,25,30,35].forEach((id,i)=>{const sp=SPECIES[id],x=150+i*196;
@@ -185,22 +235,29 @@ function title(c,g){
 function summary(c,g){
  scene(c,g,0,0,W,H,true);c.fillStyle="rgba(6,32,42,.62)";c.fillRect(0,0,W,H);
  txt(c,"THE SEASON LEDGER",640,84,52,"#ffd23d",true,"center");
- panel(c,90,120,520,560,"What the days were worth");
- let y=170;const rows=[["Coins earned (all season)",g.totalEarned+"🪙"],["Coins in purse",g.coins+"🪙"],
+ panel(c,90,116,520,584,"What the days were worth");
+ let y=162;const rows=[["Coins earned (all season)",g.totalEarned+"🪙"],["Coins in purse",g.coins+"🪙"],
   ["Fish in the log",g.log.length+" shown"],["Species discovered",Object.keys(g.collection).length+" / 36"],
   ["Casts made",g.castCount],["Fish lost",g.lost],
   ["Best fish",g.best?`${g.best.sp.name} ${g.best.kg.toFixed(2)} kg`:"—"],["Final score",score(g)],["Waters fished","Gullharbour Bay"],["Season","Seven-Day Season · Day 7"]];
- for(const r of rows){txt(c,r[0],120,y,17,"#b8d4da");txt(c,String(r[1]),580,y,17,"#fff",true,"right");y+=38}
+ for(const r of rows){txt(c,r[0],120,y,16,"#b8d4da");txt(c,String(r[1]),580,y,16,"#fff",true,"right");y+=28}
  y+=8;txt(c,"RECENT CATCHES",120,y,13,"#8ad6c4",true);
- for(const r of g.log.slice(0,5)){y+=32;drawFish(c,146,y-5,.6,r.sp.colour,1,1);
+ for(const r of g.log.slice(0,4)){y+=25;drawFish(c,146,y-5,.6,r.sp.colour,1,1);
   txt(c,`${r.sp.name} · ${r.kg.toFixed(2)} kg · ${r.value}🪙`,182,y,15,RARITY_COL[r.sp.rarity],true)}
- panel(c,650,120,540,560,"Collection & season board");
+ panel(c,650,116,540,584,"Collection & season board");
  SPECIES.forEach((s,i)=>{const cx=690+(i%6)*82,cy=178+Math.floor(i/6)*52;
   c.fillStyle=g.collection[s.id]?"rgba(255,210,61,.22)":"rgba(255,255,255,.06)";rr(c,cx-36,cy-22,72,44,8);c.fill();
   if(g.collection[s.id])drawFish(c,cx,cy,.55,s.colour,1,1);else txt(c,"?",cx,cy+6,18,"#5a7a86",true,"center")});
  let by=496;txt(c,"SEASON BOARD",680,by,13,"#8ad6c4",true);
  board(g).forEach((r,i)=>{by+=25;txt(c,`${i+1}. ${r.name}`,680,by,16,r.you?"#ffd23d":"#eaf6f2",r.you);
   txt(c,String(r.score),1160,by,16,"#8ad6c4",true,"right")});
+ y+=34;txt(c,"RARITY HAUL",120,y,13,"#8ad6c4",true);
+ RARITY.forEach((rn,i)=>{y+=19;const n=Object.keys(g.collection).filter(id=>SPECIES[id].rarity===i).length;
+  const tot=SPECIES.filter(sp=>sp.rarity===i).length;
+  txt(c,rn,120,y,13,RARITY_COL[i],true);
+  c.fillStyle="rgba(255,255,255,.14)";rr(c,220,y-10,300,10,5);c.fill();
+  c.fillStyle=RARITY_COL[i];rr(c,220,y-10,300*n/tot,10,5);c.fill();
+  txt(c,`${n}/${tot}`,580,y,13,"#fff",true,"right")});
  txt(c,"Press ENTER to fish a new season",640,742,20,"#ffd23d",true,"center");
 }
 
